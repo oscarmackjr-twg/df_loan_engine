@@ -1,0 +1,186 @@
+{
+  "meta": {
+    "project_name": "claims-triage-app",
+    "owner": "director-claims-operations",
+    "version": "1.0.0",
+    "created_on": "2026-02-24",
+    "target_go_live": "2026-06-30"
+  },
+  "platform": {
+    "backend": {
+      "runtime": "python",
+      "framework": "fastapi",
+      "min_version": "3.11"
+    },
+    "frontend": {
+      "runtime": "node",
+      "framework": "react",
+      "bundler": "vite"
+    },
+    "database": {
+      "engine": "postgresql",
+      "major_version": "15"
+    },
+    "infrastructure": {
+      "iac": "terraform",
+      "cloud": "aws",
+      "services": ["ecs_fargate", "rds", "s3", "alb", "ecr", "cloudwatch"]
+    }
+  },
+  "roles": [
+    {
+      "name": "admin",
+      "permissions": ["users.manage", "claims.all", "runs.all", "reports.all", "config.read"]
+    },
+    {
+      "name": "adjuster",
+      "permissions": ["claims.assigned.read", "runs.create", "runs.read", "files.upload", "exceptions.read"]
+    },
+    {
+      "name": "supervisor",
+      "permissions": ["claims.team.read", "claims.override", "runs.team.read", "reports.export"]
+    }
+  ],
+  "domains": [
+    {
+      "name": "claims",
+      "entities": [
+        {
+          "name": "Team",
+          "fields": [
+            { "name": "id", "type": "integer", "required": true, "unique": true },
+            { "name": "name", "type": "string", "required": true, "unique": true }
+          ]
+        },
+        {
+          "name": "TriageRun",
+          "fields": [
+            { "name": "run_id", "type": "string", "required": true, "unique": true },
+            { "name": "status", "type": "string", "required": true },
+            { "name": "team_id", "type": "integer", "required": false },
+            { "name": "total_claims", "type": "integer", "required": true },
+            { "name": "exceptions_count", "type": "integer", "required": true }
+          ]
+        },
+        {
+          "name": "ClaimException",
+          "fields": [
+            { "name": "run_id", "type": "string", "required": true },
+            { "name": "claim_id", "type": "string", "required": true },
+            { "name": "exception_type", "type": "string", "required": true },
+            { "name": "severity", "type": "string", "required": true }
+          ]
+        },
+        {
+          "name": "ClaimFact",
+          "fields": [
+            { "name": "run_id", "type": "string", "required": true },
+            { "name": "claim_id", "type": "string", "required": true },
+            { "name": "disposition", "type": "string", "required": true },
+            { "name": "claim_data", "type": "json", "required": true }
+          ]
+        }
+      ]
+    }
+  ],
+  "api": {
+    "base_path": "/api",
+    "endpoints": [
+      { "name": "login", "method": "POST", "path": "/auth/login", "auth_required": false, "response_schema": "Token", "allowed_roles": [] },
+      { "name": "me", "method": "GET", "path": "/auth/me", "auth_required": true, "response_schema": "UserResponse", "allowed_roles": ["admin", "adjuster", "supervisor"] },
+      { "name": "runs_list", "method": "GET", "path": "/runs", "auth_required": true, "response_schema": "RunResponse[]", "allowed_roles": ["admin", "adjuster", "supervisor"] },
+      { "name": "run_create", "method": "POST", "path": "/pipeline/run", "auth_required": true, "response_schema": "RunResponse", "allowed_roles": ["admin", "adjuster"] },
+      { "name": "exceptions_list", "method": "GET", "path": "/exceptions", "auth_required": true, "response_schema": "ExceptionResponse[]", "allowed_roles": ["admin", "adjuster", "supervisor"] },
+      { "name": "claims_list", "method": "GET", "path": "/claims", "auth_required": true, "response_schema": "ClaimResponse[]", "allowed_roles": ["admin", "adjuster", "supervisor"] },
+      { "name": "files_upload", "method": "POST", "path": "/files/upload", "auth_required": true, "response_schema": "UploadResponse", "allowed_roles": ["admin", "adjuster"] }
+    ]
+  },
+  "workflows": [
+    {
+      "name": "daily-claim-import",
+      "trigger": "adjuster uploads claims CSV",
+      "steps": [
+        "ingest claims",
+        "validate required fields",
+        "run triage rules",
+        "compute risk score",
+        "assign disposition",
+        "generate output reports",
+        "archive artifacts"
+      ],
+      "outputs": [
+        "approved_claims.csv",
+        "rejected_claims.csv",
+        "exception_summary.csv"
+      ]
+    }
+  ],
+  "ui": {
+    "pages": [
+      { "name": "LoginPage", "route": "/login", "requires_auth": false },
+      { "name": "DashboardPage", "route": "/", "requires_auth": true },
+      { "name": "RunDetailPage", "route": "/runs/:runId", "requires_auth": true },
+      { "name": "ExceptionsPage", "route": "/exceptions", "requires_auth": true },
+      { "name": "ClaimsPage", "route": "/claims", "requires_auth": true },
+      { "name": "UsersPage", "route": "/users", "requires_auth": true }
+    ],
+    "navigation": ["dashboard", "runs", "exceptions", "claims", "files", "users"],
+    "tables": ["runs_table", "exceptions_table", "claims_table"],
+    "exports": ["csv", "xlsx"]
+  },
+  "storage": {
+    "areas": ["inputs", "outputs", "output_share"],
+    "allowed_extensions": [".csv", ".xlsx", ".json", ".txt"],
+    "max_file_size_mb": 100
+  },
+  "security": {
+    "auth_model": "jwt_bearer",
+    "token_expiry_minutes": 480,
+    "password_policy": {
+      "min_length": 12,
+      "requires_upper": true,
+      "requires_lower": true,
+      "requires_number": true,
+      "requires_symbol": true
+    },
+    "rate_limits": {
+      "login": "10/minute",
+      "api": "120/minute"
+    }
+  },
+  "deployment": {
+    "environments": ["dev", "test", "staging", "prod"],
+    "env_vars_required": [
+      "DATABASE_URL",
+      "DATABASE_URL_SYNC",
+      "SECRET_KEY",
+      "STORAGE_TYPE"
+    ],
+    "health_endpoints": ["/health", "/health/ready"]
+  },
+  "testing": {
+    "unit_tests": { "required": true, "minimum_count": 70 },
+    "integration_tests": { "required": true, "minimum_count": 40 },
+    "e2e_tests": { "required": true, "minimum_count": 15 },
+    "security_tests": { "required": true, "minimum_count": 30 },
+    "quality_gates": [
+      "pytest backend/tests/ passes",
+      "ruff check backend/ passes",
+      "frontend build succeeds",
+      "smoke tests for /health, /health/ready, /api/auth/login pass"
+    ]
+  },
+  "gold_standard_parity": {
+    "baseline_repo_path": "C:\\Users\\omack\\Intrepid\\pythonFramework\\loan-engine_v3",
+    "compare_dimensions": [
+      "architecture",
+      "authz_model",
+      "api_surface",
+      "test_coverage",
+      "deployment_reproducibility",
+      "operational_observability"
+    ],
+    "minimum_parity_score_percent": 85
+  }
+}
+

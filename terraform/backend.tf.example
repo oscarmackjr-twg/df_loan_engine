@@ -1,0 +1,11 @@
+# Example remote-state backend configuration.
+# Copy this file to backend.tf and set values for your account.
+terraform {
+  backend "s3" {
+    bucket         = "loan-engine-terraform-state"
+    key            = "test/terraform.tfstate"
+    region         = "us-east-1"
+    dynamodb_table = "loan-engine-terraform-locks"
+    encrypt        = true
+  }
+}

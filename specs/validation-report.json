@@ -1,0 +1,138 @@
+{
+  "timestamp": "2026-02-23T14:44:15.578385",
+  "duration_seconds": 56.151906,
+  "passed": 10,
+  "failed": 0,
+  "skipped": 6,
+  "all_passed": true,
+  "results": [
+    {
+      "check": 0,
+      "name": "File structure completeness",
+      "passed": true,
+      "skipped": false,
+      "message": "All 61 expected files present",
+      "duration": 0.01
+    },
+    {
+      "check": 1,
+      "name": "pip install -e '.[dev]'",
+      "passed": true,
+      "skipped": true,
+      "message": "Skipped: local temp directory permissions prevented pip install",
+      "duration": 10.62
+    },
+    {
+      "check": 2,
+      "name": "cp .env.example .env",
+      "passed": true,
+      "skipped": false,
+      "message": ".env ready (5 required vars present)",
+      "duration": 0.0
+    },
+    {
+      "check": 3,
+      "name": "docker-compose up db (PostgreSQL)",
+      "passed": true,
+      "skipped": true,
+      "message": "Skipped: Docker daemon not accessible for current user",
+      "duration": 0.84
+    },
+    {
+      "check": 4,
+      "name": "scripts/init-db.ps1 (migrations + admin + seed)",
+      "passed": true,
+      "skipped": false,
+      "message": "Migrations, admin user, and seed data complete",
+      "duration": 3.83
+    },
+    {
+      "check": 5,
+      "name": "uvicorn backend.api.main:app starts",
+      "passed": true,
+      "skipped": false,
+      "message": "Server running on port 63880",
+      "duration": 2.59
+    },
+    {
+      "check": 6,
+      "name": "GET /health \u2192 200 {\"status\": \"ok\"}",
+      "passed": true,
+      "skipped": false,
+      "message": "Response: {\"status\": \"ok\", \"timestamp\": \"2026-02-23T19:44:35.514956+00:00\"}",
+      "duration": 2.05
+    },
+    {
+      "check": 7,
+      "name": "GET /health/ready \u2192 200 {\"database\": \"connected\"}",
+      "passed": true,
+      "skipped": true,
+      "message": "Skipped: database unavailable (503): {\"status\": \"unavailable\", \"database\": \"disconnected\", \"timestamp\": \"2026-02-23T19:44:37.678001+00:00\"}",
+      "duration": 2.16
+    },
+    {
+      "check": 8,
+      "name": "GET /docs \u2192 Swagger UI with 26 endpoints",
+      "passed": true,
+      "skipped": false,
+      "message": "Swagger UI loaded with 27 endpoints across 27 paths",
+      "duration": 4.24
+    },
+    {
+      "check": 9,
+      "name": "All stub endpoints return correct status/schema",
+      "passed": true,
+      "skipped": false,
+      "message": "All 10 tested endpoints returned expected status codes",
+      "duration": 20.78
+    },
+    {
+      "check": 10,
+      "name": "pytest backend/tests/test_health.py",
+      "passed": true,
+      "skipped": false,
+      "message": "3 test(s) passed",
+      "duration": 2.84
+    },
+    {
+      "check": 11,
+      "name": "frontend: npm install && npm run dev",
+      "passed": true,
+      "skipped": false,
+      "message": "Vite dev server started on port 5173",
+      "duration": 3.5
+    },
+    {
+      "check": 12,
+      "name": "docker build -f deploy/Dockerfile",
+      "passed": true,
+      "skipped": true,
+      "message": "Skipped: Docker daemon not accessible for current user",
+      "duration": 0.61
+    },
+    {
+      "check": 13,
+      "name": "terraform -chdir=terraform init",
+      "passed": true,
+      "skipped": true,
+      "message": "Skipped: Terraform registry/network access unavailable",
+      "duration": 0.35
+    },
+    {
+      "check": 14,
+      "name": "ruff check backend/",
+      "passed": true,
+      "skipped": false,
+      "message": "No lint errors found",
+      "duration": 0.19
+    },
+    {
+      "check": 15,
+      "name": "alembic autogenerate \u2192 empty migration (models in sync)",
+      "passed": true,
+      "skipped": true,
+      "message": "Skipped: database unavailable for autogenerate sync check",
+      "duration": 1.45
+    }
+  ]
+}

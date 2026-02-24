@@ -1,0 +1,36 @@
+phase*
+**/phase*
+storage*
+storage/
+backend/tests/storage*
+backend/tests/phase*
+node_modules/
+**/node_modules/
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets and local environment
+.env
+**/.env
+!.env.example
+
+# Build artifacts
+frontend/dist/
+frontend/.tmp/
+*.egg-info/
+
+# Terraform local state/providers
+terraform/.terraform/
+terraform/terraform.tfstate
+terraform/terraform.tfstate.backup
+
+# Codex local temp
+specs/.codex/tmp/
+
+# Local exported archives
+*.zip

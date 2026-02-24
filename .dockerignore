@@ -1,0 +1,53 @@
+# Version control
+.git
+.gitignore
+
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.egg-info
+.venv
+venv
+env
+.pytest_cache
+.ruff_cache
+.mypy_cache
+
+# Node
+node_modules
+frontend/node_modules
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# Build artifacts
+frontend/dist
+
+# Infrastructure
+terraform
+.terraform
+
+# Docs/specs/scripts
+*.md
+docs/
+specs/
+scripts/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Runtime data and test scratch dirs
+storage/
+backend/tests/
+backend/tests/pytest-cache-files-*
+backend/tests/storage-*
+
+# Deploy local-only assets
+deploy/docker-compose.yml
+deploy/aws/

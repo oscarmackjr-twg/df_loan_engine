@@ -1,0 +1,159 @@
+{
+  "meta": {
+    "project_name": "example-app",
+    "owner": "business-owner-name",
+    "version": "1.0.0",
+    "created_on": "YYYY-MM-DD",
+    "target_go_live": "YYYY-MM-DD"
+  },
+  "platform": {
+    "backend": {
+      "runtime": "python",
+      "framework": "fastapi",
+      "min_version": "3.11"
+    },
+    "frontend": {
+      "runtime": "node",
+      "framework": "react",
+      "bundler": "vite"
+    },
+    "database": {
+      "engine": "postgresql",
+      "major_version": "15"
+    },
+    "infrastructure": {
+      "iac": "terraform",
+      "cloud": "aws",
+      "services": ["ecs_fargate", "rds", "s3", "alb", "ecr", "cloudwatch"]
+    }
+  },
+  "roles": [
+    {
+      "name": "admin",
+      "permissions": ["*"]
+    },
+    {
+      "name": "analyst",
+      "permissions": []
+    }
+  ],
+  "domains": [
+    {
+      "name": "pipeline",
+      "entities": [
+        {
+          "name": "PipelineRun",
+          "fields": [
+            { "name": "run_id", "type": "string", "required": true, "unique": true },
+            { "name": "status", "type": "string", "required": true }
+          ]
+        }
+      ]
+    }
+  ],
+  "api": {
+    "base_path": "/api",
+    "endpoints": [
+      {
+        "name": "login",
+        "method": "POST",
+        "path": "/auth/login",
+        "auth_required": false,
+        "request_schema": "OAuth2PasswordRequestForm",
+        "response_schema": "Token",
+        "allowed_roles": []
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "name": "example-workflow",
+      "trigger": "user action",
+      "steps": [
+        "step 1",
+        "step 2"
+      ],
+      "outputs": [
+        "output artifact"
+      ]
+    }
+  ],
+  "ui": {
+    "pages": [
+      {
+        "name": "LoginPage",
+        "route": "/login",
+        "requires_auth": false
+      }
+    ],
+    "navigation": [],
+    "tables": [],
+    "exports": []
+  },
+  "storage": {
+    "areas": ["inputs", "outputs", "output_share"],
+    "allowed_extensions": [".csv", ".xlsx", ".json", ".txt"],
+    "max_file_size_mb": 100
+  },
+  "security": {
+    "auth_model": "jwt_bearer",
+    "token_expiry_minutes": 480,
+    "password_policy": {
+      "min_length": 12,
+      "requires_upper": true,
+      "requires_lower": true,
+      "requires_number": true,
+      "requires_symbol": true
+    },
+    "rate_limits": {
+      "login": "10/minute",
+      "api": "100/minute"
+    }
+  },
+  "deployment": {
+    "environments": ["dev", "test", "staging", "prod"],
+    "env_vars_required": [
+      "DATABASE_URL",
+      "DATABASE_URL_SYNC",
+      "SECRET_KEY"
+    ],
+    "health_endpoints": ["/health", "/health/ready"]
+  },
+  "testing": {
+    "unit_tests": {
+      "required": true,
+      "minimum_count": 50
+    },
+    "integration_tests": {
+      "required": true,
+      "minimum_count": 30
+    },
+    "e2e_tests": {
+      "required": true,
+      "minimum_count": 10
+    },
+    "security_tests": {
+      "required": true,
+      "minimum_count": 20
+    },
+    "quality_gates": [
+      "pytest passes",
+      "ruff check passes",
+      "health endpoints return expected responses",
+      "auth role boundaries enforced"
+    ]
+  },
+  "gold_standard_parity": {
+    "baseline_repo_path": "C:\\Users\\omack\\Intrepid\\pythonFramework\\loan-engine_v3",
+    "compare_dimensions": [
+      "architecture",
+      "authz_model",
+      "api_surface",
+      "test_coverage",
+      "deployment_reproducibility",
+      "operational_observability"
+    ],
+    "minimum_parity_score_percent": 85
+  }
+}
+

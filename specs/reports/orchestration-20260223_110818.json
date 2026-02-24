@@ -1,0 +1,21 @@
+{
+  "started_at": "2026-02-23T11:08:18.402729",
+  "completed_at": "2026-02-23T11:08:20.085416",
+  "overall_status": "failed",
+  "total_time": 1.682687,
+  "phases": [
+    {
+      "phase": 0,
+      "name": "Project Scaffold",
+      "status": "failed",
+      "generation_time": 0.5,
+      "validation_time": 0.0,
+      "total_time": 1.7,
+      "checks_passed": 0,
+      "checks_failed": 0,
+      "checks_warned": 0,
+      "retries": 2,
+      "error": "Codex generation failed after 3 attempts"
+    }
+  ]
+}
